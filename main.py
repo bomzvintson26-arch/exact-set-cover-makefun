@@ -1,3 +1,4 @@
+import os
 import sys
 sys.setrecursionlimit(10000)
 
@@ -75,7 +76,21 @@ def solve_one(U, masks):
     return best
 
 def main():
-    data = list(map(int, sys.stdin.buffer.read().split()))
+    # Graders: read the only /input/<id>.in, write /output/<id>.out.
+    # Local check: fall back to stdin/stdout when /input has no .in file.
+    in_path = None
+    try:
+        names = [n for n in os.listdir("/input") if n.endswith(".in")]
+        if names:
+            in_path = os.path.join("/input", sorted(names)[0])
+    except OSError:
+        pass
+    if in_path:
+        with open(in_path, "rb") as fh:
+            raw = fh.read()
+    else:
+        raw = sys.stdin.buffer.read()
+    data = list(map(int, raw.split()))
     if not data:
         return
     it = iter(data)
@@ -94,7 +109,13 @@ def main():
                 mask |= 1 << next(it)
             masks.append(mask)
         out.append(str(solve_one(U, masks)))
-    sys.stdout.write("\n".join(out) + ("\n" if out else ""))
+    text = "\n".join(out) + ("\n" if out else "")
+    if in_path:
+        os.makedirs("/output", exist_ok=True)
+        out_name = os.path.basename(in_path)[:-3] + ".out"
+        with open(os.path.join("/output", out_name), "w") as fh:
+            fh.write(text)
+    sys.stdout.write(text)
 
 if __name__ == "__main__":
     main()
